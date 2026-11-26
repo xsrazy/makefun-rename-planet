@@ -37,9 +37,17 @@ the name and the why are the same joke (a year in 88 days plus the closest
 seat to the Sun is exactly an overworked intern), the reason could only
 describe Mercury, the intern angle is fresher than a name pun, and every
 word does work at 130 characters.
+
+Selection notes: the judge weighs, in order, on-topic name plus why, the
+joke landing as one idea, the why leaning on that planet alone, freshness,
+and tightness. Candidates 2 and 3 lose on freshness, candidate 4 on the
+joke landing, candidate 5 on freshness, candidate 6 on tightness. The
+winner is the only candidate that scores on all five at once.
 """
 
 import os
+
+MAX_LENGTH = 200
 
 WINNING_LINE = (
     "Mercury is now 'The Overworked Intern', because it does a full year "
@@ -47,13 +55,32 @@ WINNING_LINE = (
 )
 
 
-def main():
-    output_dir = os.environ.get("OUTPUT_DIR", "/output")
+def validate_line(line):
+    """Check the entry line against the gate: 1 to 200 chars, not blank."""
+    stripped = line.strip()
+    if not stripped:
+        raise ValueError("entry line must not be blank")
+    if len(line) > MAX_LENGTH:
+        raise ValueError(
+            f"entry line is {len(line)} chars, over the {MAX_LENGTH} limit"
+        )
+    return line
+
+
+def write_entry(line, output_dir):
+    """Write one line to entry.txt inside output_dir, mode 0644."""
+    validated = validate_line(line)
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(WINNING_LINE + "\n")
+        f.write(validated + "\n")
     os.chmod(path, 0o644)
+    return path
+
+
+def main():
+    output_dir = os.environ.get("OUTPUT_DIR", "/output")
+    path = write_entry(WINNING_LINE, output_dir)
     print(f"Wrote {len(WINNING_LINE)} characters to {path}")
 
 
